@@ -1,0 +1,91 @@
+--// Coordinate Teller UI Script (Themed & Animated)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- Wait for character
+local function getRoot()
+    return player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+end
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "djdjdhzhozzzz Scripts"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 220, 0, 120)
+MainFrame.Position = UDim2.new(0.5, -110, 0.5, -60)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+MainFrame.BackgroundTransparency = 0.7
+MainFrame.BorderSizePixel = 0
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.ClipsDescendants = true
+MainFrame.Parent = ScreenGui
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0,30)
+corner.Parent = MainFrame
+
+local CoordLabel = Instance.new("TextLabel")
+CoordLabel.Size = UDim2.new(1, -20, 0, 50)
+CoordLabel.Position = UDim2.new(0, 10, 0, 10)
+CoordLabel.BackgroundTransparency = 1
+CoordLabel.TextColor3 = Color3.fromRGB(255,255,255)
+CoordLabel.TextScaled = true
+CoordLabel.Font = Enum.Font.SourceSansBold
+CoordLabel.Text = "Loading..."
+CoordLabel.Parent = MainFrame
+
+-- Smaller, red, animated button
+local GetButton = Instance.new("TextButton")
+GetButton.Size = UDim2.new(0, 120, 0, 30)
+GetButton.Position = UDim2.new(0.5, -60, 0, 80)
+GetButton.BackgroundColor3 = Color3.fromRGB(200,0,0)
+GetButton.TextColor3 = Color3.fromRGB(255,255,255)
+GetButton.TextScaled = true
+GetButton.Font = Enum.Font.SourceSansBold
+GetButton.Text = "Get Coordinate"
+GetButton.Parent = MainFrame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0,15)
+btnCorner.Parent = GetButton
+
+-- Button hover animation
+GetButton.MouseEnter:Connect(function()
+    TweenService:Create(GetButton, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(255,50,50)}):Play()
+end)
+
+GetButton.MouseLeave:Connect(function()
+    TweenService:Create(GetButton, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = Color3.fromRGB(200,0,0)}):Play()
+end)
+
+-- Update coordinates every frame
+RunService.RenderStepped:Connect(function()
+    local root = getRoot()
+    if root then
+        local pos = root.Position
+        CoordLabel.Text = string.format("X: %.1f, Y: %.1f, Z: %.1f", pos.X, pos.Y, pos.Z)
+    else
+        CoordLabel.Text = "Waiting for character..."
+    end
+end)
+
+-- Copy to clipboard (Studio only)
+GetButton.MouseButton1Click:Connect(function()
+    local root = getRoot()
+    if root then
+        local pos = root.Position
+        if setclipboard then
+            setclipboard(string.format("X: %.1f, Y: %.1f, Z: %.1f", pos.X, pos.Y, pos.Z))
+            print("Copied coordinates to clipboard!")
+        else
+            print("X: "..pos.X..", Y: "..pos.Y..", Z: "..pos.Z)
+        end
+    end
+end)
